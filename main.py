@@ -101,6 +101,28 @@ def delete_order(order_id: int):
         db.commit()
     db.close()
     return RedirectResponse("/", status_code=303)
+@app.post("/orders/{order_id}/edit")
+def edit_order(
+    order_id: int,
+    customer: str = Form(...),
+    item: str = Form(...),
+    quantity: int = Form(...),
+    due_date: str = Form(""),
+    notes: str = Form("")
+):
+    db = Session()
+    order = db.query(Order).filter(Order.id == order_id).first()
+
+    if order and quantity > 0:
+        order.customer = customer
+        order.item = item
+        order.quantity = quantity
+        order.due_date = due_date
+        order.notes = notes
+        db.commit()
+
+    db.close()
+    return RedirectResponse("/", status_code=303)
 mcp_app = mcp.streamable_http_app(
     host="0.0.0.0",
     stateless_http=True,

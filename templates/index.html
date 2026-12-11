@@ -42,6 +42,9 @@ th{color:#9295a4}
 .actions form{margin:0}
 .actions select{width:auto;margin:0;padding:7px;font-size:12px}
 .delete{background:#fff0f0;color:#d44b4b;padding:8px}
+.edit{background:#eeeaff;color:#6655c8;padding:8px}
+.edit-panel{background:#f8f7ff;padding:20px;border-radius:10px}
+.edit-panel h3{margin-top:0}
 .empty{text-align:center;padding:35px;color:#999}
 @media(max-width:700px){
 .sidebar{width:65px;padding:20px 8px}
@@ -80,24 +83,38 @@ th{color:#9295a4}
 </div>
 
 <div class="section" id="neworder">
-<div class="section-head"><h2>Create New Order</h2></div>
-<form action="/orders" method="post">
-<div class="formgrid">
-<div><label>Customer Name</label><input name="customer" placeholder="e.g. Ananya" required></div>
-<div><label>Product / Item</label><input name="item" placeholder="e.g. Chocolate Cake" required></div>
-<div><label>Quantity</label><input type="number" name="quantity" min="1" value="1" required></div>
-<div><label>Delivery Date</label><input type="date" name="due_date"></div>
-</div>
-<label>Special Instructions</label>
-<textarea name="notes" rows="2" placeholder="Eggless, less sugar, delivery instructions..."></textarea>
-<button type="submit">Save Order</button>
-</form>
+<div class="section-head">
+<h2>Create New Order</h2>
 </div>
 
-<div class="section">
-<div class="section-head">
-<h2>Recent Orders</h2>
-<span class="sub">{{ total }} orders recorded</span>
+<form action="/orders" method="post">
+<div class="formgrid">
+<div>
+<label>Customer Name</label>
+<input name="customer" placeholder="e.g. Ananya" required>
+</div>
+
+<div>
+<label>Product / Item</label>
+<input name="item" placeholder="e.g. Chocolate Cake" required>
+</div>
+
+<div>
+<label>Quantity</label>
+<input type="number" name="quantity" min="1" value="1" required>
+</div>
+
+<div>
+<label>Delivery Date</label>
+<input type="date" name="due_date">
+</div>
+</div>
+
+<label>Special Instructions</label>
+<textarea name="notes" rows="2" placeholder="Eggless, less sugar, delivery instructions..."></textarea>
+
+<button type="submit">Save Order</button>
+</form>
 </div>
 {% if orders %}
 <table>
@@ -113,6 +130,9 @@ th{color:#9295a4}
 <td><span class="status {{ order.status }}">{{ order.status }}</span></td>
 <td>
 <div class="actions">
+
+<button type="button" class="edit" onclick="toggleEdit({{ order.id }})">Edit</button>
+
 <form action="/orders/{{ order.id }}/status" method="post">
 <select name="status" onchange="this.form.submit()">
 <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
@@ -126,6 +146,51 @@ th{color:#9295a4}
 </div>
 </td>
 </tr>
+
+<tr id="edit-{{ order.id }}" style="display:none;">
+<td colspan="5">
+<div class="edit-panel">
+
+<h3>Edit Order #{{ order.id }}</h3>
+
+<form action="/orders/{{ order.id }}/edit" method="post">
+
+<div class="formgrid">
+
+<div>
+<label>Customer Name</label>
+<input name="customer" value="{{ order.customer }}" required>
+</div>
+
+<div>
+<label>Product / Item</label>
+<input name="item" value="{{ order.item }}" required>
+</div>
+
+<div>
+<label>Quantity</label>
+<input type="number" name="quantity" min="1" value="{{ order.quantity }}" required>
+</div>
+
+<div>
+<label>Delivery Date</label>
+<input type="date" name="due_date" value="{{ order.due_date }}">
+</div>
+
+</div>
+
+<label>Special Instructions</label>
+<textarea name="notes" rows="2">{{ order.notes }}</textarea>
+
+<button type="submit">Save Changes</button>
+
+<button type="button" class="delete" onclick="toggleEdit({{ order.id }})">Cancel</button>
+
+</form>
+</div>
+</td>
+</tr>
+
 {% endfor %}
 </tbody>
 </table>
@@ -136,5 +201,17 @@ th{color:#9295a4}
 <p class="sub" style="text-align:center;margin-top:25px">PrepPilot · Simplifying everyday business operations.</p>
 </main>
 </div>
+<script>
+function toggleEdit(orderId) {
+    const form = document.getElementById("edit-" + orderId);
+
+    if (form.style.display === "none") {
+        form.style.display = "table-row";
+    } else {
+        form.style.display = "none";
+    }
+}
+</script>
+
 </body>
 </html>
